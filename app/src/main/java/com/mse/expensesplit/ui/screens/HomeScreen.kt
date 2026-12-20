@@ -1,6 +1,5 @@
 package com.mse.expensesplit.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.mse.expensesplit.data.Group
 import com.mse.expensesplit.data.GroupStore
@@ -59,7 +59,8 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showCreateDialog = true }
+                onClick = { showCreateDialog = true },
+                modifier = Modifier.testTag("newGroup")
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "New group")
             }
@@ -144,12 +145,13 @@ private fun CreateGroupDialog(
             dismissOnClickOutside = true
         )
     ) {
+        // surfaceVariant keeps the dialog visible on the dark theme, where
+        // surface is almost the same color as the dimmed background.
         androidx.compose.material3.Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large),
+            modifier = Modifier.fillMaxWidth(0.85f),
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            tonalElevation = Dimens.spacingXs
         ) {
             Column(
                 modifier = Modifier.padding(Dimens.spacingLg),
@@ -160,7 +162,8 @@ private fun CreateGroupDialog(
                 TextInput(
                     label = "Group name",
                     value = name,
-                    onValueChange = { name = it }
+                    onValueChange = { name = it },
+                    modifier = Modifier.testTag("groupName")
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -173,9 +176,11 @@ private fun CreateGroupDialog(
                     )
                     PrimaryButton(
                         text = "Create",
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("createGroup"),
                         onClick = { if (name.isNotBlank()) onConfirm(name.trim()) },
-                        enabled = name.isNotBlank(),
-                        modifier = Modifier.weight(1f)
+                        enabled = name.isNotBlank()
                     )
                 }
             }
