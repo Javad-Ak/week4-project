@@ -58,4 +58,24 @@ class ExpenseValidatorTest {
         )
         assertNotNull(errors.amount)
     }
+
+    @Test
+    fun validate_nullPayer_returnsPayerError() {
+        val errors = ExpenseValidator.validate(
+            title = "Taxi", amountText = "100",
+            payerId = null, participantIds = listOf(sara.id),
+            members = members
+        )
+        assertNotNull(errors.payer)
+    }
+
+    @Test
+    fun validate_unknownPayer_returnsPayerError() {
+        val errors = ExpenseValidator.validate(
+            title = "Taxi", amountText = "100",
+            payerId = "unknown", participantIds = listOf(sara.id),
+            members = members
+        )
+        assertNotNull(errors.payer)
+    }
 }
